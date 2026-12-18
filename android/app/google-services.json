@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "57541596431",
+    "project_id": "renttrack-e4f1c",
+    "storage_bucket": "renttrack-e4f1c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:57541596431:android:a07fdc6b3654805a6b5a7a",
+        "android_client_info": {
+          "package_name": "renttrack.com"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "57541596431-97rsof3v94bujldlribf6fo95ulkvogk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "renttrack.com",
+            "certificate_hash": "a0c0e9a7eca432516ad151e869db601438706fff"
+          }
+        },
+        {
+          "client_id": "57541596431-4h83qes665ak81fgnirh48vfsvlptplu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBU0wIisf6xWoxK8tBWcmfKJ3-T19Y66Q8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "57541596431-4h83qes665ak81fgnirh48vfsvlptplu.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

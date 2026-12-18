@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function verified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function owns(owner) {
+      return verified() && request.auth.uid == owner;
+    }
+    function payloadIsValid() {
+      return request.resource.data.payload is string &&
+             request.resource.data.payload.size() < 750000;
+    }
+    function validRevision(previous) {
+      return request.resource.data.keys().hasOnly(['payload', 'revision']) &&
+          request.resource.data.revision is int &&
+          request.resource.data.revision == previous + 1 && payloadIsValid();
+    }
+    match /renttrackHouses/{owner}/state/ledger {
+      allow get: if owns(owner);
+      allow create: if owns(owner) && validRevision(0);
+      allow update: if owns(owner) && validRevision(resource.data.revision);
+    }
+    match /renttrackHouses/{owner}/boarders/{email} {
+      allow get: if owns(owner) ||
+          (verified() && request.auth.token.email is string &&
+           request.auth.token.email.lower() == email);
+      allow create, update: if owns(owner) &&
+          request.resource.data.keys().hasOnly(['payload']) && payloadIsValid();
+      allow delete: if owns(owner);
+    }
+    function linkedBoarder(owner) {
+      return verified() && request.auth.token.email is string &&
+          exists(/databases/$(database)/documents/renttrackHouses/$(owner)/boarders/$(request.auth.token.email.lower()));
+    }
+    function textBetween(value, min, max) {
+      return value is string && value.size() >= min && value.size() <= max;
+    }
+    match /renttrackHouses/{owner}/roomIssues/{issue} {
+      allow read: if owns(owner) ||
+          (linkedBoarder(owner) && resource.data.reporterUid == request.auth.uid);
+      allow create: if linkedBoarder(owner) &&
+          request.resource.data.keys().hasOnly(
+            ['reporterUid', 'email', 'boarder', 'houseId', 'house', 'room',
+             'subject', 'description', 'createdAt', 'updatedAt', 'status', 'reply']) &&
+          request.resource.data.reporterUid == request.auth.uid &&
+          request.resource.data.email == request.auth.token.email.lower() &&
+          textBetween(request.resource.data.boarder, 1, 80) &&
+          textBetween(request.resource.data.houseId, 1, 64) &&
+          textBetween(request.resource.data.house, 1, 60) &&
+          textBetween(request.resource.data.room, 1, 24) &&
+          textBetween(request.resource.data.subject, 1, 80) &&
+          textBetween(request.resource.data.description, 1, 1200) &&
+          request.resource.data.status == 'submitted' &&
+          request.resource.data.reply == '' &&
+          request.resource.data.createdAt == request.time &&
+          request.resource.data.updatedAt == request.time;
+      allow update: if owns(owner) &&
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['status', 'reply', 'updatedAt']) &&
+          request.resource.data.status in ['submitted', 'inProgress', 'resolved'] &&
+          textBetween(request.resource.data.reply, 0, 1200) &&
+          request.resource.data.updatedAt == request.time;
+    }
+  }
+}
